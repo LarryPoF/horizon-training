@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101820">
+<meta name="description" content="HORIZON 水平計算士自主學習與計算練習平台">
+<title>HORIZON｜水平計算士訓練系統</title>
+<style>
+:root{--bg:#0b1117;--panel:#121d27;--panel2:#192733;--line:#2b3b49;--text:#edf3f7;--muted:#9aabb8;--accent:#a8c7d8;--accent2:#d7e7ef;--good:#80c7a2;--bad:#e69b91;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;line-height:1.55}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:88px}
+header{padding:26px 20px 18px;background:linear-gradient(145deg,#172631,#0b1117 72%);border-bottom:1px solid var(--line)}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;letter-spacing:.15em}
+.brand{font-size:30px;font-weight:850;letter-spacing:.12em;margin:10px 0 0}.subtitle{color:var(--muted);font-size:13px;margin-top:2px}
+.status{display:inline-flex;align-items:center;gap:7px;border:1px solid #405361;border-radius:99px;padding:5px 9px;font-size:10px;letter-spacing:.08em}
+.status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--good)}
+main{padding:18px 16px}.view{display:none}.view.active{display:block}
+h2{font-size:19px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 7px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:15px}
+.hero-kicker{font-size:10px;letter-spacing:.16em;color:var(--accent);font-weight:700}.hero h2{font-size:22px;margin:7px 0}.hero p{font-size:13px;color:var(--muted);margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat,.tile,.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px}
+.stat strong{display:block;font-size:23px;margin-top:3px}.stat span{font-size:11px;color:var(--muted)}
+.tile{min-height:112px;text-align:left;color:var(--text);width:100%;transition:.15s}.tile:active,.primary:active{transform:scale(.985)}.tile .ico{font-size:21px;margin-bottom:9px}.tile b{display:block;font-size:14px}.tile small{color:var(--muted);font-size:11px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+button.primary{background:var(--accent2);color:#101820;border:0;border-radius:12px;padding:12px 16px;font-weight:750;width:100%}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
+button.ghost{background:transparent;color:var(--accent2);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(12,19,26,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:7px 5px calc(7px + env(safe-area-inset-bottom))}
+.navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.navbtn{border:0;background:transparent;color:var(--muted);padding:7px 2px;border-radius:10px;font-size:10px}.navbtn span{display:block;font-size:18px;margin-bottom:1px}.navbtn.active{color:var(--accent2);background:#1c2a35}
+.lesson{margin-bottom:10px}.lesson button{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px}.lesson p{margin:4px 0 0;color:var(--muted);font-size:12px}
+.formula{font-family:ui-monospace,monospace;background:#0a1219;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;color:#d8e8f1;overflow-wrap:anywhere}
+input,select{width:100%;background:#0a1219;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px;margin:5px 0 12px;outline:none}
+label{font-size:12px;color:var(--muted)}.question{font-size:18px;font-weight:700;margin:14px 0}.feedback{padding:12px;border-radius:12px;margin:12px 0;font-size:13px}.correct{background:#183126;color:#b7e6cc;border:1px solid #315c47}.incorrect{background:#351f21;color:#f0c0bb;border:1px solid #70413e}
+.progress{height:7px;background:#263541;border-radius:99px;overflow:hidden;margin:9px 0 15px}.progress>i{display:block;height:100%;background:var(--accent);width:0}
+.row{display:flex;gap:8px}.row>*{flex:1}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 9px;color:var(--muted);font-size:10px;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px 5px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:500}
+details{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0}summary{font-weight:650;cursor:pointer}
+.notice{font-size:11px;color:var(--muted);border-left:2px solid #607c8d;padding:8px 10px;margin:12px 0}
+footer{text-align:center;color:#70818e;font-size:10px;padding:18px}
+@media(min-width:600px){main{padding:24px}.grid{gap:13px}.tile{min-height:125px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="topline"><span>FIELD MATHEMATICS / LEARNING SYSTEM</span><span class="status">LOCAL MODE</span></div>
+ <div class="brand">HORIZON</div><div class="subtitle">水平計算士自主訓練平台 · 第一版</div>
+</header>
+<main>
+<section id="home" class="view active">
+ <div class="hero"><div class="hero-kicker">TRAINING OVERVIEW</div><h2>把每一次計算，變成穩定的手感。</h2><p>從基礎觀念、計算練習到階段測驗。先求理解，再求速度。</p></div>
+ <div class="grid">
+  <div class="stat"><span>累積答題</span><strong id="totalCount">0</strong></div>
+  <div class="stat"><span>整體正確率</span><strong id="accuracy">--</strong></div>
+ </div>
+ <div class="section-head"><h2>快速進入</h2><span class="small">QUICK ACCESS</span></div>
+ <div class="grid">
+  <button class="tile" onclick="showView('learn')"><div class="ico">▤</div><b>課程教室</b><small>觀念、公式與例題</small></button>
+  <button class="tile" onclick="showView('practice')"><div class="ico">∑</div><b>隨機練習</b><small>即時批改與解題提示</small></button>
+  <button class="tile" onclick="startQuiz()"><div class="ico">◷</div><b>小型模擬考</b><small>10 題綜合測驗</small></button>
+  <button class="tile" onclick="showView('records')"><div class="ico">▥</div><b>學習紀錄</b><small>查看答題表現</small></button>
+ </div>
+ <div class="section-head"><h2>建議學習順序</h2></div>
+ <div class="card"><p><span class="pill">01</span>角度與單位</p><p><span class="pill">02</span>直角三角形與三角函數</p><p><span class="pill">03</span>距離、高差與比例</p><p><span class="pill">04</span>綜合應用與檢核</p><div class="notice">本版是通用數學與測量基礎練習，並非陸軍步訓部正式教材或考試題庫。實際儀器操作、專有名詞及計算規範，以受訓單位教材為準。</div></div>
+</section>
+
+<section id="learn" class="view">
+ <h2>課程教室</h2><p class="small">先建立觀念，再進入計算。點開單元即可閱讀。</p>
+ <div class="lesson"><details open><summary>單元 1｜角度與單位</summary><p>角度常用度（°）表示；完整一圈為 360°，直角為 90°。計算時要先確認題目使用的角度單位。</p><div class="formula">180° = π 弧度<br>弧度 = 角度 × π ÷ 180</div><p>例：30° = 30 × π ÷ 180 = π/6 弧度。</p></details></div>
+ <div class="lesson"><details><summary>單元 2｜直角三角形與三角函數</summary><p>以角 θ 為基準，先辨認對邊、鄰邊與斜邊，再選擇正確函數。</p><div class="formula">sin θ = 對邊 ÷ 斜邊<br>cos θ = 鄰邊 ÷ 斜邊<br>tan θ = 對邊 ÷ 鄰邊</div><p>記憶方式：正弦看對斜、餘弦看鄰斜、正切看對鄰。計算機需確認角度模式為 DEG。</p></details></div>
+ <div class="lesson"><details><summary>單元 3｜畢氏定理</summary><p>直角三角形兩股為 a、b，斜邊為 c。</p><div class="formula">a² + b² = c²<br>c = √(a² + b²)</div><p>例：兩股為 3 m、4 m，斜邊為 √(9+16)=5 m。</p></details></div>
+ <div class="lesson"><details><summary>單元 4｜比例與單位換算</summary><p>比例尺 1:n 表示圖上 1 單位對應實際 n 個相同單位。換算前先統一單位。</p><div class="formula">實際距離 = 圖上距離 × 比例尺分母<br>1 m = 100 cm<br>1 km = 1000 m</div><p>例：比例尺 1:500，圖上 2 cm 代表實際 1000 cm，也就是 10 m。</p></details></div>
+ <div class="lesson"><details><summary>單元 5｜高差與坡度基礎</summary><p>高差是兩點高程的差值；坡度常以垂直變化量除以水平距離表示。</p><div class="formula">高差 Δh = 終點高程 − 起點高程<br>坡度(%) = 高差 ÷ 水平距離 × 100%</div><p>注意正負號代表上升或下降方向，題目若只問大小才取絕對值。</p></details></div>
+ <div class="notice">這些內容是入門數學示例。正式水平計算士課程可能另有儀器、觀測、紀錄、改正及專用計算程序，取得正式教材後應逐項補齊。</div>
+</section>
+
+<section id="practice" class="view">
+ <h2>隨機計算練習</h2><p class="small">選擇題型，系統會產生新題目。答案可輸入整數或小數。</p>
+ <label for="topic">練習單元</label><select id="topic" onchange="newQuestion()"><option value="trig">三角函數</option><option value="pyth">畢氏定理</option><option value="unit">比例尺換算</option><option value="slope">坡度與高差</option><option value="angle">角度換算</option></select>
+ <div class="card"><div class="topline"><span id="qType">PRACTICE QUESTION</span><span class="pill" id="difficulty">基礎</span></div><div class="question" id="question">按下「產生題目」開始練習。</div><div id="hint" class="small"></div>
+ <label for="answer">你的答案</label><input id="answer" type="number" inputmode="decimal" step="any" placeholder="輸入數值">
+ <div class="row"><button class="primary" onclick="checkAnswer()">送出答案</button><button class="secondary" onclick="newQuestion()">換一題</button></div><div id="feedback"></div></div>
+ <div class="notice">數值題預設容許小幅四捨五入誤差。作答時請留意單位，必要時自行寫出中間步驟。</div>
+</section>
+
+<section id="quiz" class="view">
+ <h2>模擬測驗</h2><p class="small">10 題混合基礎題。提交後顯示成績與正確答案。</p>
+ <div id="quizIntro" class="card"><p>測驗範圍：三角函數、畢氏定理、比例尺、坡度、角度換算。</p><p class="small">建議時間：8 分鐘。此為練習測驗，不代表正式考試難度。</p><button class="primary" onclick="beginQuiz()">開始 10 題測驗</button></div>
+ <div id="quizBody" style="display:none"><div class="topline"><span id="quizProgress">第 1 / 10 題</span><span id="quizTimer">自主計時</span></div><div class="progress"><i id="quizBar"></i></div><div class="card"><div class="question" id="quizQuestion"></div><div id="quizOptions"></div><div id="quizFeedback"></div><button class="primary" id="quizNext" onclick="nextQuizQuestion()">下一題</button></div></div>
+ <div id="quizResult" class="card" style="display:none"></div>
+</section>
+
+<section id="records" class="view">
+ <h2>學習紀錄</h2><div class="grid"><div class="stat"><span>累積答題</span><strong id="recordTotal">0</strong></div><div class="stat"><span>答對題數</span><strong id="recordCorrect">0</strong></div></div>
+ <div class="section-head"><h2>最近紀錄</h2><button class="ghost" onclick="clearRecords()">清除紀錄</button></div>
+ <div class="card" id="recordList"><p class="muted">目前還沒有作答紀錄。</p></div>
+ <div class="notice">紀錄僅儲存在目前裝置的瀏覽器中。清除瀏覽器網站資料或更換裝置可能導致紀錄消失。</div>
+</section>
+</main>
+<footer>HORIZON · VERSION 0.1 · LEARN WITH PRECISION</footer>
+</div>
+<nav><div class="navinner">
+ <button class="navbtn active" data-view="home" onclick="showView('home')"><span>⌂</span>首頁</button>
+ <button class="navbtn" data-view="learn" onclick="showView('learn')"><span>▤</span>課程</button>
+ <button class="navbtn" data-view="practice" onclick="showView('practice')"><span>∑</span>練習</button>
+ <button class="navbtn" data-view="records" onclick="showView('records')"><span>▥</span>紀錄</button>
+</div></nav>
+<script>
+const $=id=>document.getElementById(id);
+let current=null, quizQuestions=[],quizIndex=0,quizScore=0,quizChosen=false;
+const storeKey='horizon_v1_records';
+function getRecords(){try{return JSON.parse(localStorage.getItem(storeKey)||'[]')}catch(e){return []}}
+function saveRecord(item){let a=getRecords();a.unshift(item);a=a.slice(0,100);localStorage.setItem(storeKey,JSON.stringify(a));renderStats()}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===id));if(id==='records')renderStats();window.scrollTo({top:0,behavior:'smooth'})}
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function round(x,n=2){return Number(x.toFixed(n))}
+function makeQuestion(topic){
+ if(topic==='trig'){let angle=[30,45,60][rnd(0,2)],side=rnd(5,20),type=rnd(0,1);if(type===0)return {topic,question:`直角三角形中，角 θ = ${angle}°，斜邊長 ${side} m。求對邊長（m）。`,answer:side*Math.sin(angle*Math.PI/180),hint:'使用 sin θ = 對邊 ÷ 斜邊，因此對邊 = 斜邊 × sin θ。',explain:`對邊 = ${side} × sin(${angle}°) = ${round(side*Math.sin(angle*Math.PI/180),2)} m`};return {topic,question:`直角三角形中，角 θ = ${angle}°，鄰邊長 ${side} m。求對邊長（m）。`,answer:side*Math.tan(angle*Math.PI/180),hint:'使用 tan θ = 對邊 ÷ 鄰邊。',explain:`對邊 = ${side} × tan(${angle}°) = ${round(side*Math.tan(angle*Math.PI/180),2)} m`}}
+ if(topic==='pyth'){let a=rnd(3,12),b=rnd(3,12);return {topic,question:`直角三角形兩股長分別為 ${a} m、${b} m，求斜邊長（m）。`,answer:Math.sqrt(a*a+b*b),hint:'使用 a² + b² = c²，再開平方根。',explain:`斜邊 = √(${a}² + ${b}²) = ${round(Math.sqrt(a*a+b*b),2)} m`}}
+ if(topic==='unit'){let scale=[100,200,250,500,1000][rnd(0,4)],cm=rnd(1,8);return {topic,question:`比例尺為 1:${scale}，圖上距離 ${cm} cm，實際距離是多少公尺（m）？`,answer:cm*scale/100,hint:'實際距離(cm) = 圖上距離 × 比例尺分母；再除以 100 換成公尺。',explain:`${cm} × ${scale} ÷ 100 = ${cm*scale/100} m`}}
+ if(topic==='slope'){let dist=rnd(20,100)*5,dh=rnd(1,12);return {topic,question:`兩點水平距離 ${dist} m，高差 ${dh} m。坡度是多少百分比（%）？`,answer:dh/dist*100,hint:'坡度(%) = 高差 ÷ 水平距離 × 100%。',explain:`${dh} ÷ ${dist} × 100% = ${round(dh/dist*100,2)}%`}}
+ let deg=rnd(1,17)*10;return {topic,question:`將 ${deg}° 換算成弧度，以 π 表示時，π 的係數是多少？（例如 π/6 請輸入 0.1667）`,answer:deg/180,hint:'弧度 = 角度 × π ÷ 180；本題要求 π 前面的係數。',explain:`${deg}° × π ÷ 180 = ${round(deg/180,4)}π`}
+}
+function newQuestion(){let t=$('topic').value;current=makeQuestion(t);$('question').textContent=current.question;$('hint').textContent=current.hint;$('answer').value='';$('feedback').innerHTML='';$('answer').focus()}
+function checkAnswer(){if(!current)newQuestion();let val=parseFloat($('answer').value);if(!Number.isFinite(val)){$('feedback').innerHTML='<div class="feedback incorrect">請先輸入數值。</div>';return}let ok=Math.abs(val-current.answer)<=Math.max(.03,Math.abs(current.answer)*.015);$('feedback').innerHTML=`<div class="feedback ${ok?'correct':'incorrect'}"><b>${ok?'答對了！':'再檢查一次。'}</b><br>參考答案：${round(current.answer,4)}<br>${current.explain}</div>`;saveRecord({date:new Date().toLocaleString('zh-TW'),topic:$('topic').selectedOptions[0].text,correct:ok,answer:val,expected:round(current.answer,4)});current=null}
+function allTopics(){return ['trig','pyth','unit','slope','angle']}
+function startQuiz(){showView('quiz');$('quizIntro').style.display='block';$('quizBody').style.display='none';$('quizResult').style.display='none'}
+function beginQuiz(){quizQuestions=Array.from({length:10},()=>makeQuestion(allTopics()[rnd(0,4)]));quizIndex=0;quizScore=0;quizChosen=false;$('quizIntro').style.display='none';$('quizResult').style.display='none';$('quizBody').style.display='block';renderQuiz()}
+function renderQuiz(){let q=quizQuestions[quizIndex];$('quizProgress').textContent=`第 ${quizIndex+1} / 10 題`;$('quizBar').style.width=`${(quizIndex+1)*10}%`;$('quizQuestion').textContent=q.question;$('quizFeedback').innerHTML='';$('quizNext').disabled=true;$('quizNext').textContent=quizIndex===9?'查看成績':'下一題';let opts=[q.answer];while(opts.length<4){let delta=(Math.random()*.3+.12)*(Math.abs(q.answer)||1)*(Math.random()<.5?-1:1);let v=round(Math.max(0,q.answer+delta),2);if(!opts.some(x=>Math.abs(x-v)<.01))opts.push(v)}opts.sort(()=>Math.random()-.5);$('quizOptions').innerHTML=opts.map(v=>`<button class="secondary" style="width:100%;margin:4px 0;text-align:left" onclick="chooseQuiz(${v})">${v}</button>`).join('');quizChosen=false}
+function chooseQuiz(v){if(quizChosen)return;quizChosen=true;let q=quizQuestions[quizIndex],ok=Math.abs(v-q.answer)<=Math.max(.03,Math.abs(q.answer)*.015);if(ok)quizScore++;$('quizFeedback').innerHTML=`<div class="feedback ${ok?'correct':'incorrect'}">${ok?'答對！':'答錯。'}<br>正確答案：${round(q.answer,3)}<br>${q.explain}</div>`;document.querySelectorAll('#quizOptions button').forEach(b=>b.disabled=true);$('quizNext').disabled=false}
+function nextQuizQuestion(){if(!quizChosen)return;if(quizIndex<9){quizIndex++;renderQuiz()}else{finishQuiz()}}
+function finishQuiz(){$('quizBody').style.display='none';$('quizResult').style.display='block';$('quizResult').innerHTML=`<h2>測驗完成</h2><div style="font-size:38px;font-weight:800">${quizScore*10}<span class="small"> / 100</span></div><p>${quizScore>=8?'基礎掌握不錯，繼續維持。':quizScore>=6?'已有基礎，建議回頭複習錯題。':'建議先回課程教室重整觀念，再進行測驗。'}</p><button class="primary" onclick="beginQuiz()">再測一次</button><button class="secondary" style="width:100%;margin-top:8px" onclick="showView('records')">查看學習紀錄</button>`;saveRecord({date:new Date().toLocaleString('zh-TW'),topic:'10題模擬測驗',correct:quizScore===10,answer:quizScore*10,expected:100})}
+function renderStats(){let a=getRecords(),correct=a.filter(x=>x.correct).length,total=a.length; $('totalCount').textContent=total;$('accuracy').textContent=total?Math.round(correct/total*100)+'%':'--';$('recordTotal').textContent=total;$('recordCorrect').textContent=correct;$('recordList').innerHTML=a.length?'<table><thead><tr><th>時間</th><th>項目</th><th>結果</th></tr></thead><tbody>'+a.slice(0,25).map(x=>`<tr><td>${x.date}</td><td>${x.topic}</td><td style="color:${x.correct?'var(--good)':'var(--bad)'}">${x.correct?'答對':'待加強'}</td></tr>`).join('')+'</tbody></table>':'<p class="muted">目前還沒有作答紀錄。</p>'}
+function clearRecords(){if(confirm('確定清除這台裝置上的所有學習紀錄？')){localStorage.removeItem(storeKey);renderStats()}}
+renderStats();newQuestion();
+</script>
+</body></html>
