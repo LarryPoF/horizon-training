@@ -27,7 +27,7 @@ button.primary{background:var(--accent2);color:#101820;border:0;border-radius:12
 button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 13px}
 button.ghost{background:transparent;color:var(--accent2);border:1px solid var(--line);border-radius:10px;padding:8px 11px}
 nav{position:fixed;bottom:0;left:0;right:0;background:rgba(12,19,26,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:7px 5px calc(7px + env(safe-area-inset-bottom))}
-.navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.navbtn{border:0;background:transparent;color:var(--muted);padding:7px 2px;border-radius:10px;font-size:10px}.navbtn span{display:block;font-size:18px;margin-bottom:1px}.navbtn.active{color:var(--accent2);background:#1c2a35}
+.navinner{width:min(760px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.navbtn{border:0;background:transparent;color:var(--muted);padding:7px 2px;border-radius:10px;font-size:10px}.navbtn span{display:block;font-size:18px;margin-bottom:1px}.navbtn.active{color:var(--accent2);background:#1c2a35}
 .lesson{margin-bottom:10px}.lesson button{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:14px}.lesson p{margin:4px 0 0;color:var(--muted);font-size:12px}
 .formula{font-family:ui-monospace,monospace;background:#0a1219;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;color:#d8e8f1;overflow-wrap:anywhere}
 input,select{width:100%;background:#0a1219;border:1px solid var(--line);border-radius:11px;color:var(--text);padding:12px;margin:5px 0 12px;outline:none}
@@ -38,6 +38,24 @@ table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:9px 5px;b
 details{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0}summary{font-weight:650;cursor:pointer}
 .notice{font-size:11px;color:var(--muted);border-left:2px solid #607c8d;padding:8px 10px;margin:12px 0}
 footer{text-align:center;color:#70818e;font-size:10px;padding:18px}
+
+/* GeoLab */
+.geolab-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.geo-switch{display:flex;gap:6px;margin:10px 0}.geo-switch button{flex:1}
+.geo-canvas{background:#0a1219;border:1px solid #34495a;border-radius:14px;overflow:hidden;position:relative}
+.geo-canvas svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.geo-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.geo-meta>div{background:#0a1219;border:1px solid var(--line);border-radius:10px;padding:9px;font-size:12px}
+.geo-meta b{display:block;color:var(--accent2);font-size:14px}
+.geo-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.geo-inputs label{display:block}.geo-inputs input{margin:5px 0 8px}
+.geo-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.geo-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);margin:9px 2px}
+.geo-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.geo-result{background:#142330;border:1px solid #34495a;border-radius:12px;padding:12px;margin-top:10px;font-size:13px}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media(min-width:600px){.geo-canvas svg{max-height:430px}}
+
 @media(min-width:600px){main{padding:24px}.grid{gap:13px}.tile{min-height:125px}}
 </style>
 </head>
@@ -60,6 +78,7 @@ footer{text-align:center;color:#70818e;font-size:10px;padding:18px}
   <button class="tile" onclick="showView('practice')"><div class="ico">∑</div><b>隨機練習</b><small>即時批改與解題提示</small></button>
   <button class="tile" onclick="startQuiz()"><div class="ico">◷</div><b>小型模擬考</b><small>10 題綜合測驗</small></button>
   <button class="tile" onclick="showView('records')"><div class="ico">▥</div><b>學習紀錄</b><small>查看答題表現</small></button>
+  <button class="tile" onclick="showView('geolab');newGeoQuestion()"><div class="ico">⌖</div><b>GeoLab 座標實驗室</b><small>平面座標與幾何誤差</small></button>
  </div>
  <div class="section-head"><h2>建議學習順序</h2></div>
  <div class="card"><p><span class="pill">01</span>角度與單位</p><p><span class="pill">02</span>直角三角形與三角函數</p><p><span class="pill">03</span>距離、高差與比例</p><p><span class="pill">04</span>綜合應用與檢核</p><div class="notice">本版是通用數學與測量基礎練習，並非陸軍步訓部正式教材或考試題庫。實際儀器操作、專有名詞及計算規範，以受訓單位教材為準。</div></div>
@@ -84,6 +103,29 @@ footer{text-align:center;color:#70818e;font-size:10px;padding:18px}
  <div class="notice">數值題預設容許小幅四捨五入誤差。作答時請留意單位，必要時自行寫出中間步驟。</div>
 </section>
 
+<section id="geolab" class="view">
+ <div class="geolab-head"><div><span class="pill">GEOMETRY LAB / PHASE 01</span><h2 style="margin:7px 0 0">XY 平面座標實驗室</h2></div><span class="status">LOCAL SIM</span></div>
+ <p class="small">練習一般平面座標、位移向量與點位誤差。圖面為虛構工程測量網格，與武器、射擊或彈道用途無關。</p>
+ <div class="card">
+  <div class="topline"><span>練習題</span><span class="pill" id="geoLevel">基礎</span></div>
+  <div class="question" id="geoPrompt">按「產生新題」開始。</div>
+  <div class="geo-meta"><div>已知點 A<b id="geoA">(—, —)</b></div><div>位移向量 Δ<b id="geoDelta">(—, —)</b></div></div>
+  <div class="small">任務：依據已知點與位移向量，求出點 P 的平面座標。</div>
+ </div>
+ <div class="section-head"><h3>座標圖台</h3><span class="small">TAP GRID TO PLACE P</span></div>
+ <div class="geo-switch"><button class="secondary" id="geo2dBtn" onclick="setGeoView('2d')">2D 平面</button><button class="secondary" id="geo3dBtn" onclick="setGeoView('3d')">3D 透視</button></div>
+ <div class="geo-canvas"><svg id="geoSvg" viewBox="0 0 360 300" role="img" aria-label="互動式座標網格"></svg></div>
+ <div class="geo-legend"><span><i class="geo-dot" style="background:#a8c7d8"></i>已知點 A</span><span><i class="geo-dot" style="background:#16a36a"></i>標準點 P</span><span><i class="geo-dot" style="background:#4b9cff"></i>你的點位</span><span><i class="geo-dot" style="background:#f0a43a"></i>偏差連線</span></div>
+ <div class="card">
+  <h3>輸入你的答案</h3>
+  <div class="geo-inputs"><label>X 座標<input id="geoX" type="number" inputmode="decimal" step="any" placeholder="輸入 X"></label><label>Y 座標<input id="geoY" type="number" inputmode="decimal" step="any" placeholder="輸入 Y"></label></div>
+  <div class="geo-actions"><button class="primary" onclick="submitGeoAnswer()">送出答案</button><button class="secondary" onclick="newGeoQuestion()">產生新題</button></div>
+  <p class="small" style="margin:9px 0 0">也可以直接點擊圖面放置你的點位；切換 2D／3D 不會改變座標數值。</p>
+  <div id="geoFeedback"></div>
+ </div>
+ <div class="notice">3D 透視僅用來觀察同一個 XY 平面在空間中的呈現方式，點位高度固定為 0。本階段不包含 XYZ 高程題型。</div>
+</section>
+
 <section id="quiz" class="view">
  <h2>模擬測驗</h2><p class="small">10 題混合基礎題。提交後顯示成績與正確答案。</p>
  <div id="quizIntro" class="card"><p>測驗範圍：三角函數、畢氏定理、比例尺、坡度、角度換算。</p><p class="small">建議時間：8 分鐘。此為練習測驗，不代表正式考試難度。</p><button class="primary" onclick="beginQuiz()">開始 10 題測驗</button></div>
@@ -104,6 +146,7 @@ footer{text-align:center;color:#70818e;font-size:10px;padding:18px}
  <button class="navbtn active" data-view="home" onclick="showView('home')"><span>⌂</span>首頁</button>
  <button class="navbtn" data-view="learn" onclick="showView('learn')"><span>▤</span>課程</button>
  <button class="navbtn" data-view="practice" onclick="showView('practice')"><span>∑</span>練習</button>
+ <button class="navbtn" data-view="geolab" onclick="showView('geolab');newGeoQuestion()"><span>⌖</span>GeoLab</button>
  <button class="navbtn" data-view="records" onclick="showView('records')"><span>▥</span>紀錄</button>
 </div></nav>
 <script>
@@ -133,6 +176,55 @@ function nextQuizQuestion(){if(!quizChosen)return;if(quizIndex<9){quizIndex++;re
 function finishQuiz(){$('quizBody').style.display='none';$('quizResult').style.display='block';$('quizResult').innerHTML=`<h2>測驗完成</h2><div style="font-size:38px;font-weight:800">${quizScore*10}<span class="small"> / 100</span></div><p>${quizScore>=8?'基礎掌握不錯，繼續維持。':quizScore>=6?'已有基礎，建議回頭複習錯題。':'建議先回課程教室重整觀念，再進行測驗。'}</p><button class="primary" onclick="beginQuiz()">再測一次</button><button class="secondary" style="width:100%;margin-top:8px" onclick="showView('records')">查看學習紀錄</button>`;saveRecord({date:new Date().toLocaleString('zh-TW'),topic:'10題模擬測驗',correct:quizScore===10,answer:quizScore*10,expected:100})}
 function renderStats(){let a=getRecords(),correct=a.filter(x=>x.correct).length,total=a.length; $('totalCount').textContent=total;$('accuracy').textContent=total?Math.round(correct/total*100)+'%':'--';$('recordTotal').textContent=total;$('recordCorrect').textContent=correct;$('recordList').innerHTML=a.length?'<table><thead><tr><th>時間</th><th>項目</th><th>結果</th></tr></thead><tbody>'+a.slice(0,25).map(x=>`<tr><td>${x.date}</td><td>${x.topic}</td><td style="color:${x.correct?'var(--good)':'var(--bad)'}">${x.correct?'答對':'待加強'}</td></tr>`).join('')+'</tbody></table>':'<p class="muted">目前還沒有作答紀錄。</p>'}
 function clearRecords(){if(confirm('確定清除這台裝置上的所有學習紀錄？')){localStorage.removeItem(storeKey);renderStats()}}
-renderStats();newQuestion();
+
+// GeoLab Phase 01: abstract coordinate geometry only; no weapon/ballistic calculations.
+let geoQuestion=null,geoView='2d',geoPlaced=null,geoSubmitted=false;
+const geoCfg={min:-10,max:10,step:1};
+function newGeoQuestion(){
+ const ax=rnd(-5,5),ay=rnd(-5,5),dx=rnd(-5,5)||2,dy=rnd(-5,5)||-3;
+ geoQuestion={ax,ay,dx,dy,px:ax+dx,py:ay+dy};geoPlaced=null;geoSubmitted=false;
+ $('geoA').textContent=`(${ax}, ${ay})`;$('geoDelta').textContent=`(${dx>0?'+':''}${dx}, ${dy>0?'+':''}${dy})`;
+ $('geoPrompt').textContent=`已知點 A(${ax}, ${ay})，沿 X 軸變化 ${dx>0?'+':''}${dx}，沿 Y 軸變化 ${dy>0?'+':''}${dy}。請求出點 P 的座標。`;
+ $('geoLevel').textContent='基礎 · 位移向量';$('geoX').value='';$('geoY').value='';$('geoFeedback').innerHTML='';drawGeo();
+}
+function setGeoView(v){geoView=v;$('geo2dBtn').style.borderColor=v==='2d'?'var(--accent)':'var(--line)';$('geo3dBtn').style.borderColor=v==='3d'?'var(--accent)':'var(--line)';drawGeo()}
+function geoToScreen(x,y){const scale=10;return {x:180+x*scale,y:150-y*scale}}
+function drawGeo(){
+ if(!geoQuestion)return;const svg=$('geoSvg');let out='';
+ if(geoView==='2d'){
+  const left=80,right=280,top=50,bottom=250;
+  for(let i=-10;i<=10;i++){let xx=180+i*10,yy=150-i*10;out+=`<line x1="${xx}" y1="${top}" x2="${xx}" y2="${bottom}" stroke="#263b4c" stroke-width="${i%5===0?1.2:.6}"/>`;out+=`<line x1="${left}" y1="${yy}" x2="${right}" y2="${yy}" stroke="#263b4c" stroke-width="${i%5===0?1.2:.6}"/>`;}
+  out+='<line x1="55" y1="150" x2="305" y2="150" stroke="#8ca6b8"/><line x1="180" y1="270" x2="180" y2="30" stroke="#8ca6b8"/><text x="310" y="154" fill="#b8cbd9" font-size="10">X</text><text x="185" y="25" fill="#b8cbd9" font-size="10">Y</text>';
+  for(let i=-10;i<=10;i+=5){out+=`<text x="${180+i*10-4}" y="165" fill="#70899b" font-size="8">${i}</text><text x="188" y="${150-i*10+3}" fill="#70899b" font-size="8">${i}</text>`}
+  const a=geoToScreen(geoQuestion.ax,geoQuestion.ay);out+=`<circle cx="${a.x}" cy="${a.y}" r="5" fill="#a8c7d8"/><text x="${a.x+7}" y="${a.y-8}" fill="#d7e7ef" font-size="10">A</text>`;
+  if(geoSubmitted){const p=geoToScreen(geoQuestion.px,geoQuestion.py);out+=`<circle cx="${p.x}" cy="${p.y}" r="5" fill="#16a36a"/><text x="${p.x+7}" y="${p.y-8}" fill="#65d49a" font-size="10">P</text>`}
+  if(geoPlaced){const u=geoToScreen(geoPlaced.x,geoPlaced.y);out+=`<circle cx="${u.x}" cy="${u.y}" r="5" fill="#4b9cff"/><text x="${u.x+7}" y="${u.y+14}" fill="#79b6ff" font-size="10">你的點</text>`}
+  if(geoSubmitted&&geoPlaced){const p=geoToScreen(geoQuestion.px,geoQuestion.py),u=geoToScreen(geoPlaced.x,geoPlaced.y);out+=`<line x1="${p.x}" y1="${p.y}" x2="${u.x}" y2="${u.y}" stroke="#f0a43a" stroke-width="2" stroke-dasharray="4 3"/>`}
+ }else{
+  // Isometric view of the same z=0 plane.
+  const project=(x,y)=>({x:180+(x-y)*7.2,y:160+(x+y)*3.6});
+  for(let i=-10;i<=10;i+=1){let p1=project(i,-10),p2=project(i,10),q1=project(-10,i),q2=project(10,i);out+=`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#263b4c" stroke-width="${i%5===0?1:.55}"/>`;out+=`<line x1="${q1.x}" y1="${q1.y}" x2="${q2.x}" y2="${q2.y}" stroke="#263b4c" stroke-width="${i%5===0?1:.55}"/>`}
+  out+='<text x="320" y="150" fill="#b8cbd9" font-size="10">X</text><text x="36" y="150" fill="#b8cbd9" font-size="10">Y</text><text x="184" y="25" fill="#b8cbd9" font-size="10">Z = 0</text>';
+  const a=project(geoQuestion.ax,geoQuestion.ay);out+=`<circle cx="${a.x}" cy="${a.y}" r="5" fill="#a8c7d8"/><text x="${a.x+7}" y="${a.y-8}" fill="#d7e7ef" font-size="10">A</text>`;
+  if(geoSubmitted){const p=project(geoQuestion.px,geoQuestion.py);out+=`<circle cx="${p.x}" cy="${p.y}" r="5" fill="#16a36a"/><text x="${p.x+7}" y="${p.y-8}" fill="#65d49a" font-size="10">P</text>`}
+  if(geoPlaced){const u=project(geoPlaced.x,geoPlaced.y);out+=`<circle cx="${u.x}" cy="${u.y}" r="5" fill="#4b9cff"/><text x="${u.x+7}" y="${u.y+14}" fill="#79b6ff" font-size="10">你的點</text>`}
+  if(geoSubmitted&&geoPlaced){const p=project(geoQuestion.px,geoQuestion.py),u=project(geoPlaced.x,geoPlaced.y);out+=`<line x1="${p.x}" y1="${p.y}" x2="${u.x}" y2="${u.y}" stroke="#f0a43a" stroke-width="2" stroke-dasharray="4 3"/>`}
+ }
+ svg.innerHTML=out;
+}
+$('geoSvg').addEventListener('click',e=>{
+ if(!geoQuestion||geoSubmitted)return;const r=$('geoSvg').getBoundingClientRect(),sx=(e.clientX-r.left)*360/r.width,sy=(e.clientY-r.top)*300/r.height;let x,y;
+ if(geoView==='2d'){x=Math.round((sx-180)/10);y=Math.round((150-sy)/10)}else{x=Math.round(((sx-180)/7.2+(sy-160)/3.6)/2);y=Math.round(((sy-160)/3.6-(sx-180)/7.2)/2)}
+ x=Math.max(-10,Math.min(10,x));y=Math.max(-10,Math.min(10,y));geoPlaced={x,y};$('geoX').value=x;$('geoY').value=y;drawGeo();
+});
+function submitGeoAnswer(){
+ if(!geoQuestion){newGeoQuestion();return}const x=parseFloat($('geoX').value),y=parseFloat($('geoY').value);
+ if(!Number.isFinite(x)||!Number.isFinite(y)){$('geoFeedback').innerHTML='<div class="feedback incorrect">請輸入 X、Y，或直接點擊圖面放置點位。</div>';return}
+ geoPlaced={x,y};geoSubmitted=true;const dx=x-geoQuestion.px,dy=y-geoQuestion.py,err=Math.hypot(dx,dy),ok=err<0.01;
+ drawGeo();$('geoFeedback').innerHTML=`<div class="geo-result"><b>${ok?'座標正確！':'已完成判讀'}</b><br>標準座標：(${geoQuestion.px}, ${geoQuestion.py})<br>你的座標：(${x}, ${y})<br>平面偏差：${err.toFixed(2)} 單位<br>ΔX：${dx.toFixed(2)}，ΔY：${dy.toFixed(2)}<br><span class="small">幾何檢核：偏差 = √(ΔX² + ΔY²)</span></div>`;
+ saveRecord({date:new Date().toLocaleString('zh-TW'),topic:'GeoLab XY 座標練習',correct:ok,answer:`(${x},${y})`,expected:`(${geoQuestion.px},${geoQuestion.py})`});
+}
+
+renderStats();newQuestion();newGeoQuestion();setGeoView('2d');
 </script>
 </body></html>
